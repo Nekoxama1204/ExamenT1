@@ -1,0 +1,108 @@
+/* Importar fuente Google */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.2s;
+}
+
+/* Efecto hover suave en tarjetas de control */
+.control-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+.btn-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+/* Animación para el badge de "Live" */
+@keyframes pulse-red {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+.animate-pulse {
+    animation: pulse-red 2s infinite;
+}
+
+/* Controles específicos */
+.color-preview {
+    width: 100%;
+    height: 30px;
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    margin-top: 5px;
+}
+
+/* --- ESTILOS FUTURISTAS AGREGADOS --- */
+
+/* Animación del fondo */
+@keyframes gradientAnimation {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Clase para el fondo animado (Navbar y Footer) */
+.futuristic-bg {
+    background: linear-gradient(-45deg, #000000, #2c2c2c, #777777, #949494);
+    background-size: 400% 400%;
+    animation: gradientAnimation 15s ease infinite;
+    color: white !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+/* Asegurar que el texto del navbar sea blanco */
+.navbar-dark .navbar-brand, 
+.navbar-dark .nav-link {
+    color: #e0e0e0 !important;
+}
+
+.navbar-dark .nav-link.active {
+    color: #fff !important;
+    text-shadow: 0 0 10px rgba(255, 89, 89, 0.7); /* Brillo neón */
+}
+
+/* Estilo del Footer */
+.main-footer {
+    margin-top: auto; /* Empuja el footer al fondo si hay poco contenido */
+    padding: 15px 0;
+    text-align: center;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Animación de Alarma Nuclear */
+@keyframes meltdown {
+    0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+    70% { box-shadow: 0 0 20px 10px rgba(255, 0, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+}
+
+/* Clase que aplicaremos dinámicamente si pudiéramos, 
+   pero por ahora el color rojo del badge hará el trabajo visual */
+.bg-danger {
+    animation: pulse-red 1s infinite; /* Reutilizamos tu animación de pulso */
+}
