@@ -122,16 +122,32 @@ function renderControlPanel() {
                     </div>
                 </div>
             `;
-        } else if (dev.type === 'rgb') {
-            specificControls = `
-                <div class="mt-3">
-                    <label class="form-label">Color e Intensidad (${dev.value}%)</label>
-                    <input type="color" class="form-control form-control-color w-100" value="${dev.aux}" 
-                        onchange="updateDevice('${dev.id}', {aux: this.value})">
-                    <input type="range" class="form-range mt-2" min="0" max="100" value="${dev.value}"
-                        onchange="updateDevice('${dev.id}', {value: this.value})">
-                </div>
-            `;
+       } else if (dev.type === 'rgb') {
+    // Verificar si hay agenda guardada (parsear el JSON si existe)
+    let scheduledText = '<span class="text-muted small">Sin programación</span>';
+    if (dev.schedule) {
+        try {
+            const sch = JSON.parse(dev.schedule);
+            scheduledText = `<span class="badge bg-info text-dark"><i class="fas fa-clock me-1"></i> ${sch.time} (${sch.action ? 'ON' : 'OFF'})</span>`;
+        } catch(e) {}
+    }
+
+    specificControls = `
+        <div class="mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label mb-0">Color e Intensidad</label>
+                <button class="btn btn-sm btn-outline-light" onclick="openScheduleModal('${dev.id}')">
+                    <i class="far fa-calendar-alt"></i>
+                </button>
+            </div>
+            <div class="mb-2 text-end">${scheduledText}</div>
+
+            <input type="color" class="form-control form-control-color w-100" value="${dev.aux}" 
+                onchange="updateDevice('${dev.id}', {aux: this.value})">
+            <input type="range" class="form-range mt-2" min="0" max="100" value="${dev.value}"
+                onchange="updateDevice('${dev.id}', {value: this.value})">
+        </div>
+    `;
         } else if (dev.type === 'speaker') {
             specificControls = `
                 <div class="mt-3">
@@ -304,3 +320,107 @@ function updateChart(data) {
 function setupEventListeners() {
     document.getElementById('addDeviceForm').addEventListener('submit', createDevice);
 }
+
+// ==========================================
+// LÓGICA DE PROGRAMACIÓN (SCHEDULING)
+// ==========================================
+
+// 1. Abrir el modal y cargar datos si existen
+function openScheduleModal(id) {
+    const device = devicesData.find(d => d.id == id);
+    document.getElementById('scheduleDevId').value = id;
+    
+    // Resetear form
+    document.getElementById('schTime').value = '';
+    document.getElementById('schAction').value = 'true';
+    
+    // Si ya tiene agenda, llenarla
+    if (device.schedule) {
+        try {
+            const sch = JSON.parse(device.schedule);
+            document.getElementById('schTime').value = sch.time;
+            document.getElementById('schAction').value = sch.action.toString();
+            if(sch.action) {
+                document.getElementById('schColor').value = sch.color;
+                document.getElementById('schIntensity').value = sch.value;
+            }
+        } catch(e) { console.log('Error parsing schedule'); }
+    }
+    
+    toggleSchFields();
+    new bootstrap.Modal(document.getElementById('scheduleModal')).show();
+}
+
+// 2. Mostrar/Ocultar campos de color según si es Encender o Apagar
+function toggleSchFields() {
+    const isTurnOn = document.getElementById('schAction').value === 'true';
+    document.getElementById('schSettings').style.display = isTurnOn ? 'block' : 'none';
+}
+
+// 3. Guardar la programación en MockAPI
+async function saveSchedule() {
+    const id = document.getElementById('scheduleDevId').value;
+    const time = document.getElementById('schTime').value;
+    const action = document.getElementById('schAction').value === 'true';
+    
+    if (!time) return alert("Por favor selecciona una hora");
+
+    const scheduleData = {
+        time: time,
+        action: action,
+        color: document.getElementById('schColor').value,
+        value: document.getElementById('schIntensity').value
+    };
+
+    // Guardamos el objeto como un String JSON en el campo 'schedule'
+    await updateDevice(id, { schedule: JSON.stringify(scheduleData) });
+    
+    // Cerrar modal
+    bootstrap.Modal.getInstance(document.getElementById('scheduleModal')).hide();
+}
+
+// 4. Borrar la programación
+async function clearSchedule() {
+    const id = document.getElementById('scheduleDevId').value;
+    await updateDevice(id, { schedule: '' }); // Limpiar campo
+    bootstrap.Modal.getInstance(document.getElementById('scheduleModal')).hide();
+}
+
+// 5. EL CEREBRO: Revisar cada minuto si hay que ejecutar algo
+setInterval(() => {
+    const now = new Date();
+    // Formato HH:MM (ej. "07:15")
+    const currentTime = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    const currentSeconds = now.getSeconds();
+
+    // Solo revisar en el segundo 0 para no ejecutarlo 60 veces en el mismo minuto
+    if (currentSeconds === 0) {
+        devicesData.forEach(dev => {
+            if (dev.schedule) {
+                try {
+                    const sch = JSON.parse(dev.schedule);
+                    
+                    // Si la hora coincide...
+                    if (sch.time === currentTime) {
+                        console.log(`⏰ Ejecutando programación para ${dev.name}`);
+                        
+                        // Preparamos los cambios
+                        let changes = { status: sch.action };
+                        
+                        // Si es encender, aplicamos también color e intensidad
+                        if (sch.action) {
+                            changes.aux = sch.color;
+                            changes.value = sch.value;
+                        }
+
+                        // ¡Ejecutar!
+                        updateDevice(dev.id, changes);
+                        
+                        // Opcional: Mostrar alerta en pantalla
+                        alert(`⏰ EJECUTADO: ${dev.name} se ha ${sch.action ? 'Encendido' : 'Apagado'} según lo programado.`);
+                    }
+                } catch (e) { console.error('Error en schedule', e); }
+            }
+        });
+    }
+}, 1000); // Revisar cada segundo

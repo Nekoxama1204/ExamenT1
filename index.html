@@ -141,6 +141,52 @@
         </div>
     </div>
 
+
+    <div class="modal fade" id="scheduleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content futuristic-bg text-white" style="border: 1px solid #00d4ff;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title"><i class="fas fa-clock me-2"></i>Programar Evento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="scheduleForm">
+                    <input type="hidden" id="scheduleDevId">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Hora de Ejecución</label>
+                        <input type="time" class="form-control" id="schTime" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Acción</label>
+                        <select class="form-select" id="schAction" onchange="toggleSchFields()">
+                            <option value="true">Encender 💡</option>
+                            <option value="false">Apagar 🌑</option>
+                        </select>
+                    </div>
+
+                    <div id="schSettings">
+                        <div class="mb-3">
+                            <label class="form-label">Color Deseado</label>
+                            <input type="color" class="form-control form-control-color w-100" id="schColor" value="#ff0000">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Intensidad (%)</label>
+                            <input type="range" class="form-range" id="schIntensity" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-outline-info" onclick="saveSchedule()">Guardar Programación</button>
+                        <button type="button" class="btn btn-outline-danger" onclick="clearSchedule()">Borrar Programación</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="assets/js/script.js"></script>
