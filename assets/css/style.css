@@ -81,7 +81,7 @@ main {
 
 .navbar-dark .nav-link.active {
     color: #fff !important;
-    text-shadow: 0 0 10px rgba(255, 89, 89, 0.7); /* Brillo neón */
+    text-shadow: 0 0 10px rgba(255, 225, 89, 0.7); /* Brillo neón */
 }
 
 /* Estilo del Footer */
