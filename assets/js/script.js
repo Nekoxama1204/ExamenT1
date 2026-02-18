@@ -16,12 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchDevices();
     setupEventListeners();
     
-    // Tasa de refresco de 2 segundos para monitoreo
+// Tasa de refresco de 2 segundos para monitoreo
     setInterval(() => {
-        // Solo refrescar si estamos en la pestaña de monitoreo para ahorrar recursos
+        // Solo refrescar si estamos en la pestaña de monitoreo...
         if (document.querySelector('#pills-monitor-tab').classList.contains('active')) {
             updateMonitoringUI();
         }
+
+        // --- AGREGAR ESTA LÍNEA AQUÍ ---
+        checkNuclearSafety(); // Vigilar reactores siempre (en cualquier pestaña)
+        
     }, 2000);
 });
 
@@ -473,4 +477,80 @@ function applySafeVolume() {
         // Limpiar variable
         speakerIdPending = null;
     }
+}
+
+// ==========================================
+// PROTOCOLO SCRAM (SEGURIDAD NUCLEAR)
+// ==========================================
+
+let meltdownActive = false; // Para que no se abra la ventana mil veces
+let scramTimer = null;
+
+// Esta función se debe llamar dentro del setInterval que ya tienes (ver paso 3)
+function checkNuclearSafety() {
+    // Buscar si hay ALGÚN reactor encendido y caliente (> 80%)
+    const criticalReactor = devicesData.find(d => 
+        d.type === 'reactor' && d.status === true && d.value >= 80
+    );
+
+    if (criticalReactor && !meltdownActive) {
+        triggerMeltdownSequence();
+    }
+}
+
+function triggerMeltdownSequence() {
+    meltdownActive = true;
+    let timeLeft = 5;
+    
+    // Mostrar Modal de Alerta
+    const modalEl = document.getElementById('meltdownModal');
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+    
+    // Elemento del contador visual
+    const countDisplay = document.getElementById('scramCountdown');
+    countDisplay.innerText = timeLeft;
+
+    // Iniciar cuenta regresiva
+    scramTimer = setInterval(() => {
+        timeLeft--;
+        countDisplay.innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(scramTimer);
+            scramAllReactors(); // ¡SE ACABÓ EL TIEMPO! APAGAR TODO
+        }
+    }, 1000);
+}
+
+async function scramAllReactors() {
+    // 1. Detener el contador si el usuario presionó el botón antes
+    clearInterval(scramTimer);
+
+    // 2. Cerrar el modal de alerta roja
+    const meltdownModal = bootstrap.Modal.getInstance(document.getElementById('meltdownModal'));
+    meltdownModal.hide();
+
+    // 3. Buscar TODOS los reactores (no solo el caliente) y apagarlos
+    const allReactors = devicesData.filter(d => d.type === 'reactor');
+    
+    // Usamos Promise.all para apagarlos todos al mismo tiempo (paralelo)
+    const shutdownPromises = allReactors.map(reactor => {
+        return updateDevice(reactor.id, {
+            status: false,       // Apagar
+            value: 0,            // Enfriar a 0
+            aux: 'SCRAM SYSTEM'  // Marcar quién lo apagó
+        });
+    });
+
+    await Promise.all(shutdownPromises);
+
+    // 4. Mostrar el reporte de éxito
+    const reportModal = new bootstrap.Modal(document.getElementById('postScramModal'));
+    reportModal.show();
+
+    // 5. Resetear la bandera para que el sistema vuelva a vigilar en el futuro
+    setTimeout(() => {
+        meltdownActive = false;
+    }, 5000); // Esperar un poco para evitar bucles inmediatos
 }

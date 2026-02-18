@@ -212,6 +212,47 @@
     </div>
 </div>
 
+<div class="modal fade" id="meltdownModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-danger border-danger shadow-lg" style="border: 3px solid red;">
+            <div class="modal-header border-0 justify-content-center">
+                <h1 class="modal-title fw-bold animate-pulse"><i class="fas fa-radiation fa-2x"></i></h1>
+            </div>
+            <div class="modal-body text-center">
+                <h2 class="fw-bold">¡ALERTA CRÍTICA!</h2>
+                <p class="fs-5 text-white">Se ha detectado inestabilidad en uno o más núcleos.</p>
+                <div class="display-1 fw-bold text-danger my-3" id="scramCountdown">5</div>
+                <p class="small text-muted">Iniciando apagado de emergencia de TODOS los reactores...</p>
+                
+                <button class="btn btn-danger btn-lg w-100 mt-3 fw-bold" onclick="scramAllReactors()">
+                    <i class="fas fa-biohazard me-2"></i>APAGAR TODO AHORA
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="postScramModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content futuristic-bg text-white border-success">
+            <div class="modal-header border-0">
+                <h5 class="modal-title"><i class="fas fa-clipboard-check me-2"></i>Reporte de Seguridad</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fas fa-shield-alt fa-4x text-success mb-3"></i>
+                <h4>Protocolo SCRAM Exitoso</h4>
+                <p>El sistema de seguridad automático ha intervenido.</p>
+                <div class="alert alert-success bg-opacity-25 border-success text-white">
+                    <strong>Acción realizada:</strong><br>
+                    Todos los reactores han sido apagados y enfriados a 0°C para evitar una fusión nuclear.
+                </div>
+                <button class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Entendido, gracias sistema.</button>
+            </div>
+        </div>
+    </div>
+</div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="assets/js/script.js"></script>
