@@ -148,14 +148,20 @@ function renderControlPanel() {
                 onchange="updateDevice('${dev.id}', {value: this.value})">
         </div>
     `;
-        } else if (dev.type === 'speaker') {
-            specificControls = `
-                <div class="mt-3">
-                    <label class="form-label">Volumen (${dev.value}%)</label>
-                    <input type="range" class="form-range" min="0" max="100" value="${dev.value}"
-                        onchange="updateDevice('${dev.id}', {value: this.value})">
-                </div>
-            `;
+} else if (dev.type === 'speaker') {
+    specificControls = `
+        <div class="mt-3">
+            <label class="form-label d-flex justify-content-between">
+                Volumen <span class="badge bg-primary">${dev.value}%</span>
+            </label>
+            <input type="range" class="form-range" min="0" max="100" value="${dev.value}"
+                onchange="checkSpeakerVolume('${dev.id}', this.value)">
+                
+            <div class="progress mt-2" style="height: 5px;">
+                <div class="progress-bar ${dev.value > 89 ? 'bg-danger' : 'bg-success'}" role="progressbar" style="width: ${dev.value}%"></div>
+            </div>
+        </div>
+    `;
         }
         else if (dev.type === 'reactor') {
     // Lógica visual: Si la temperatura (value) es mayor a 80, es CRÍTICO
@@ -424,3 +430,47 @@ setInterval(() => {
         });
     }
 }, 1000); // Revisar cada segundo
+
+// ==========================================
+// LÓGICA DE SEGURIDAD AUDITIVA
+// ==========================================
+
+let speakerIdPending = null; // Variable temporal para saber qué bocina corregir
+
+function checkSpeakerVolume(id, value) {
+    // Convertir a número por si acaso
+    const vol = parseInt(value);
+
+    // Si el volumen es 90 o más, lanzamos la alerta
+    if (vol >= 90) {
+        speakerIdPending = id; // Guardamos el ID de la bocina peligrosa
+        
+        // Primero actualizamos visualmente (opcional, para que se vea que subió)
+        updateDevice(id, {value: vol}); 
+        
+        // Mostramos el modal de advertencia
+        const modal = new bootstrap.Modal(document.getElementById('volumeAlertModal'));
+        modal.show();
+    } else {
+        // Si es un volumen seguro, actualizamos normal
+        updateDevice(id, {value: vol});
+    }
+}
+
+function applySafeVolume() {
+    if (speakerIdPending) {
+        // 1. Aplicar el volumen recomendado (65%)
+        updateDevice(speakerIdPending, {value: 65});
+        
+        // 2. Cerrar el modal
+        const modalEl = document.getElementById('volumeAlertModal');
+        const modalInstance = bootstrap.Modal.getInstance(modalEl);
+        modalInstance.hide();
+        
+        // 3. Notificación visual rápida (opcional)
+        alert("✅ Niveles de audio restablecidos a zona segura.");
+        
+        // Limpiar variable
+        speakerIdPending = null;
+    }
+}
